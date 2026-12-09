@@ -17,7 +17,10 @@
     "test:watch": "vitest src",
     "test:cov": "vitest run --coverage src",
     "test:debug": "vitest --inspect-brk --no-file-parallelism src",
-    "test:e2e": "vitest run test"
+    "test:e2e": "vitest run --config vitest.e2e.config.mts",
+    "db:create-test": "tsx src/database/scripts/create-test-database.ts",
+    "db:migrate": "tsx src/database/scripts/migrate.ts",
+    "db:seed": "tsx src/database/scripts/seed/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
@@ -41,6 +44,7 @@
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",
@@ -51,6 +55,7 @@
     "ts-loader": "^9.5.4",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.20.0",
     "unplugin-swc": "^2.0.0",
