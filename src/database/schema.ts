@@ -12,7 +12,17 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-export const glassType = pgEnum("glass_type", ["coupe", "goblet", "highball"]);
+export const glassType = pgEnum("glass_type", [
+  "coupe",
+  "goblet",
+  "highball",
+  "rocks",
+  "flute",
+  "wine_glass",
+  "mug",
+  "copper_mug",
+  "julep_cup",
+]);
 
 export const unitType = pgEnum("unit_type", ["ml", "dash", "piece"]);
 
@@ -20,6 +30,7 @@ export const preparationMethod = pgEnum("preparation_method", [
   "stir",
   "shake",
   "build",
+  "blend",
 ]);
 
 export const cocktails = pgTable(

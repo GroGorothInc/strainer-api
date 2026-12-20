@@ -1,3 +1,5 @@
+import { demoCocktails } from "./demo-cocktails";
+
 export const cocktails = [
   {
     id: "c2d7b1d0-06e3-4f71-a2d9-4c45f91e1001",
@@ -26,19 +28,13 @@ export const cocktails = [
     glass: "highball",
     method: "build",
   },
-] as const;
-
-export const ingredients = [
-  { name: "Ржаной виски" },
-  { name: "Красный сладкий вермут" },
-  { name: "Биттер Ангостура" },
-  { name: "Писко" },
-  { name: "Лимонный сок" },
-  { name: "Сахарный сироп" },
-  { name: "Яичный белок" },
-  { name: "Газированная вода" },
-  { name: "Имбирный сироп" },
-  { name: "Сок лайма" },
+  ...demoCocktails.map(({ slug, name, imageUrl, glass, method }) => ({
+    slug,
+    name,
+    imageUrl,
+    glass,
+    method,
+  })),
 ] as const;
 
 export const cocktailIngredients = [
@@ -112,18 +108,31 @@ export const cocktailIngredients = [
     unit: "ml",
     position: 3,
   },
+  ...demoCocktails.flatMap(({ slug, ingredients }) =>
+    ingredients.map(([ingredientName, amount, unit = "ml"], index) => ({
+      cocktailSlug: slug,
+      ingredientName,
+      amount: String(amount),
+      unit,
+      position: index + 1,
+    })),
+  ),
 ] as const;
 
-export const tags = [
-  { name: "classic" },
-  { name: "sour" },
-  { name: "non-alcoholic" },
-  { name: "long" },
-] as const;
+export const ingredients = [
+  ...new Set(cocktailIngredients.map(({ ingredientName }) => ingredientName)),
+].map((name) => ({ name }));
 
 export const cocktailTags = [
   { cocktailSlug: "manhattan", tagName: "classic" },
   { cocktailSlug: "pisco-sour", tagName: "sour" },
   { cocktailSlug: "ginger-highball", tagName: "non-alcoholic" },
   { cocktailSlug: "ginger-highball", tagName: "long" },
+  ...demoCocktails.flatMap(({ slug, tags }) =>
+    tags.map((tagName) => ({ cocktailSlug: slug, tagName })),
+  ),
 ] as const;
+
+export const tags = [
+  ...new Set(cocktailTags.map(({ tagName }) => tagName)),
+].map((name) => ({ name }));
