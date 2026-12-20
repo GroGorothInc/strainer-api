@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { DatabaseService } from "../database/database.service";
-import { eq } from "drizzle-orm";
+import { eq, ilike, count } from "drizzle-orm";
 import {
   cocktailIngredients,
   cocktailTags,
@@ -13,8 +13,18 @@ import {
 export class CocktailsRepository {
   constructor(private readonly databaseService: DatabaseService) {}
 
-  findAll() {
-    return this.databaseService.db
+  async findAll(q?: string, page = 1, size?: number) {
+    const search = q?.trim();
+    const escapedSearch = search?.replace(/[%_\\]/g, (char) => `\\${char}`);
+    const nameFilter = escapedSearch
+      ? ilike(cocktails.name, `%${escapedSearch}%`)
+      : undefined;
+    const [{ totalItems }] = await this.databaseService.db
+      .select({ totalItems: count() })
+      .from(cocktails)
+      .where(nameFilter);
+
+    const query = this.databaseService.db
       .select({
         id: cocktails.id,
         slug: cocktails.slug,
@@ -24,7 +34,15 @@ export class CocktailsRepository {
         method: cocktails.method,
       })
       .from(cocktails)
+      .where(nameFilter)
       .orderBy(cocktails.name);
+
+    const rows =
+      size === undefined
+        ? await query
+        : await query.limit(size).offset((page - 1) * size);
+
+    return { rows, totalItems };
   }
 
   findTags() {

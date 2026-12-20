@@ -1,16 +1,18 @@
 import { Injectable } from "@nestjs/common";
 import { CocktailsRepository } from "./cocktails.repository";
+import type { PaginatedResponse } from "../pagination/paginated-response";
 
 @Injectable()
 export class CocktailsService {
   constructor(private readonly cocktailsRepository: CocktailsRepository) {}
 
-  async findAll() {
-    const cocktails = await this.cocktailsRepository.findAll();
+  async findAll(q?: string, page = 1, size?: number) {
+    const { rows: cocktails, totalItems } =
+      await this.cocktailsRepository.findAll(q, page, size);
     const tags = await this.cocktailsRepository.findTags();
     const ingredients = await this.cocktailsRepository.findIngredients();
 
-    return cocktails.map(({ id, ...cocktail }) => ({
+    const items = cocktails.map(({ id, ...cocktail }) => ({
       ...cocktail,
       tags: tags.filter((tag) => tag.cocktailId === id).map((tag) => tag.name),
       ingredients: ingredients
@@ -22,5 +24,13 @@ export class CocktailsService {
           note: ingredient.note,
         })),
     }));
+    const response: PaginatedResponse<(typeof items)[number]> = {
+      items,
+      page,
+      size: size ?? totalItems,
+      totalItems,
+    };
+
+    return response;
   }
 }
